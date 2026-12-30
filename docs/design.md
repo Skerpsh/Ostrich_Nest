@@ -55,8 +55,8 @@ replicas, partitions of the messages table by month, and continuous WAL archivin
    succeeds, the nest gets no work.
 3. **Heartbeat.** The nest reports every minute that it is alive and how much space is left. A nest
    silent for longer than a few minutes is taken out of the lists given to apps.
-4. **Work.** The main server assigns blobs; the nest fetches them from object storage with a signed link
-   and stores them under their hash.
+4. **Work.** The main server assigns blobs; the nest fetches them from the main server (or object
+   storage) with a signed link, checks their hash and stores them under it.
 5. **Proofs of storage.** At random times the main server asks for the hash of a random range of a blob it
    assigned. A wrong or missing answer lowers the nest's score; a low score removes it.
 6. **Leaving.** A graceful stop tells the main server, which assigns the nest's blobs elsewhere. A sudden
@@ -74,8 +74,8 @@ replicas, partitions of the messages table by month, and continuous WAL archivin
 
 ## Copies and how long files live
 
-- **Stage 1:** the original always stays in the main server's object storage. Nests only take download
-  traffic. If every nest vanished, nothing would be lost.
+- **Stage 1:** the original always stays on the main server (its disk, or object storage once that is
+  on). Nests only take download traffic. If every nest vanished, nothing would be lost.
 - **Stage 2:** each blob is kept on at least three nests that pass their proofs. Files older than a set
   age can then move to cheaper cold storage, and old blobs can expire after a retention period that the
   project announces in advance.
