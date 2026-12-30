@@ -1,0 +1,16 @@
+# Build output
+/bin/
+/dist/
+
+# Local data of a nest
+/data/
+*.db
+
+# Environment
+.env
+.env.*
+
+# Editors and systems
+.DS_Store
+.idea/
+.vscode/

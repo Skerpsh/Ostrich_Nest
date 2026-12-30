@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security vulnerability
+    url: https://github.com/Skerpsh/Ostrich_Nest/security/advisories/new
+    about: Please report vulnerabilities, including weaknesses in the design, privately.
+  - name: A problem with the Ostrich apps
+    url: https://github.com/Skerpsh/Ostrich_Messenger/issues/new/choose
+    about: Bugs and ideas for the messenger itself go to its own repository.

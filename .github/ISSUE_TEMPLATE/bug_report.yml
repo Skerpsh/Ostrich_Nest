@@ -1,0 +1,42 @@
+name: Bug report
+description: Something in a nest does not work as it should
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you expect, and what happened instead?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Start the nest with ...
+        2. ...
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Nest version
+      placeholder: "e.g. 0.1.0"
+  - type: dropdown
+    id: how
+    attributes:
+      label: How the nest runs
+      options:
+        - Binary on Linux
+        - Binary on macOS
+        - Binary on Windows
+        - Docker
+        - Desktop app switch
+        - Other
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: The nest's log around the problem. Remove addresses you do not want public.
+      render: text
