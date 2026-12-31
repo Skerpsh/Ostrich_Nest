@@ -6,13 +6,14 @@
 Run a nest on your PC, homelab or VPS, and it serves encrypted files and relays calls for everyone.
 It never sees a message, and you can turn it off at any moment.
 
-![Status: planned](https://img.shields.io/badge/status-planned-lightgrey)
+![Status: stage 1 in testing](https://img.shields.io/badge/status-stage%201%20in%20testing-orange)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 ![Go](https://img.shields.io/badge/Go-00ADD8?logo=go&logoColor=white)
 ![Docker](https://img.shields.io/badge/Docker-2496ED?logo=docker&logoColor=white)
 
 [**The plan**](docs/roadmap.md) ·
 [How it works](docs/design.md) ·
+[Protocol](docs/protocol.md) ·
 [What a nest can see](#security-and-privacy) ·
 [Ostrich Messenger](https://github.com/Skerpsh/Ostrich_Messenger)
 
@@ -20,8 +21,9 @@ It never sees a message, and you can turn it off at any moment.
 
 ---
 
-> **Status: planned.** Nothing here runs yet. This repository holds the design and the staged plan;
-> the code comes stage by stage, starting with the work in the main server that nests need.
+> **Status: stage 1 in testing.** The first nest works end to end against a local Ostrich server: it
+> registers, gets files, serves them to the apps and drops them when they are deleted. It is not on the
+> public network yet. See [the plan](docs/roadmap.md).
 
 ## Contents
 
@@ -132,12 +134,52 @@ is acceptable where they live.
 
 ## Running a nest
 
-Not available yet. The plan is:
+> The public network does not take nests yet: the main server turns Ostrich Nest on once stage 1 has
+> been tried. Until then, this is how to run one against your own Ostrich server.
 
-- a single binary for Linux, macOS and Windows, and a Docker image, for PCs, homelabs and VPSs;
-- later, a switch in the Ostrich desktop app;
-- a nest needs to be reachable from the internet over HTTPS. Behind a home router it tries UPnP; behind
-  carrier-grade NAT or on mobile internet it cannot be a nest, and it says so instead of failing quietly.
+A nest needs a machine reachable from the internet over HTTPS (a VPS is easiest), some disk, and Go 1.27
+or Docker.
+
+```bash
+go build -o ostrich-nest ./cmd/ostrich-nest
+
+# With a domain pointing at this machine and port 443 free: a certificate from Let's Encrypt.
+./ostrich-nest run --acme-domain nest.example.org --max-disk 50GB --max-rate 10MB
+
+# Or behind a reverse proxy (Caddy, nginx) that already does TLS for https://nest.example.org:
+./ostrich-nest run --public-url https://nest.example.org --listen 127.0.0.1:8080 --max-disk 50GB
+```
+
+| Flag | Environment | |
+|---|---|---|
+| `--server` | `NEST_SERVER` | The Ostrich main server (`https://ostrich-messenger.online`) |
+| `--public-url` | `NEST_PUBLIC_URL` | Where the apps reach this nest; set by `--acme-domain` |
+| `--acme-domain`, `--acme-email` | `NEST_ACME_DOMAIN`, `NEST_ACME_EMAIL` | Get a certificate from Let's Encrypt |
+| `--tls-cert`, `--tls-key` | `NEST_TLS_CERT`, `NEST_TLS_KEY` | Or use your own certificate |
+| `--listen` | `NEST_LISTEN` | `:443` with TLS, else `:8080` |
+| `--max-disk` | `NEST_MAX_DISK` | Most disk space for files (`10GB`) |
+| `--max-rate` | `NEST_MAX_RATE` | Most upload bandwidth per second, all downloads together (no limit) |
+| `--data` | `NEST_DATA` | The nest's key, index and files (`./data`) |
+| `--status` | `NEST_STATUS` | Your status page (`127.0.0.1:8090`): state, files, downloads, last check-in |
+| `--join-token` | `NEST_JOIN_TOKEN` | The invitation, if the server takes only nests it invited |
+
+With Docker (the image is not published yet; build it here):
+
+```bash
+docker build -t ostrich-nest .
+docker run -d --name nest -p 443:443 -v nest-data:/data ostrich-nest run --acme-domain nest.example.org --max-disk 50GB
+```
+
+**Stopping** (Ctrl+C, `docker stop`) tells the main server at once, and the apps stop asking this nest.
+Start it again and it carries on with the files it has. **Leaving for good**: `ostrich-nest leave` tells
+the main server, which gives its files to other nests, and deletes them here.
+
+The nest logs no addresses and no downloads. Its public address answers only `/b/...` (files, with a
+link the main server signed) and `/nest/v1/check` (the main server's reachability check); see
+[docs/protocol.md](docs/protocol.md).
+
+Later: a switch in the Ostrich desktop app, and UPnP for nests at home. Behind carrier-grade NAT or on
+mobile internet a machine cannot be a nest.
 
 ## Roadmap
 
@@ -154,7 +196,8 @@ In short (the full plan with goals and what is done when is in [docs/roadmap.md]
 
 ## Contributing
 
-Ideas and reviews of the design are the most useful thing right now: open an
+Reviews of the design and of [the protocol](docs/protocol.md), and people willing to try a nest on a VPS,
+are the most useful thing right now: open an
 [issue](https://github.com/Skerpsh/Ostrich_Nest/issues/new/choose). See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Security

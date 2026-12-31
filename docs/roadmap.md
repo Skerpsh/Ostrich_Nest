@@ -1,6 +1,12 @@
 # Roadmap
 
-Each stage is useful on its own and can be shipped and stopped at. Nothing is built yet.
+Each stage is useful on its own and can be shipped and stopped at.
+
+| Stage | State |
+|---|---|
+| 0. Groundwork in the main server | built, in review in Ostrich_Messenger |
+| 1. Attachment mirrors | built and tested locally; not on the public network yet |
+| 2 to 4 | planned |
 
 ## Stage 0: groundwork in the main server
 
@@ -29,6 +35,13 @@ centrally.
 - The apps and the CLI: download from a nest, check the hash, fall back to the next nest or to the main
   server; the setting "Use only the main server".
 - A status page for the operator: stored, served, last check.
+
+Built so far: the nest in this repository (with a status page, Let's Encrypt and a Dockerfile, but no
+published binaries or image yet), the directory of nests and signed links in the main server, and nest
+downloads with fallback and the setting in the iOS and Android apps and the terminal client. Files go
+to nests newest first rather than by how often they are downloaded, and the web app does not use nests
+yet (its Content-Security-Policy allows only the main server). The protocol is in
+[protocol.md](protocol.md).
 
 **Done when** a nest on a VPS serves real downloads, the apps fall back without the user noticing when it
 is stopped, and the share of download traffic served by nests is visible in monitoring.
